@@ -1,7 +1,7 @@
--- Mini CRM Dashboard: database setup
--- Paste this whole file into Supabase > SQL Editor and click Run (run it only once).
+-- 
+-- 
 
--- 1. The table that stores the leads
+-- 
 create table if not exists public.leads (
   id uuid primary key default gen_random_uuid(),
   name text not null,
@@ -12,11 +12,11 @@ create table if not exists public.leads (
   created_at timestamptz not null default now()
 );
 
--- 2. Security rules (Row Level Security).
+-- Security rules (Row Level Security).
 -- This demo has no login, so we allow the public key to read, add, edit and delete leads.
 alter table public.leads enable row level security;
 
--- Give the public (anon) key permission to use the table
+-- 
 grant usage on schema public to anon;
 grant select, insert, update, delete on public.leads to anon;
 
@@ -25,7 +25,7 @@ create policy "Allow add leads" on public.leads for insert to anon with check (t
 create policy "Allow update leads" on public.leads for update to anon using (true) with check (true);
 create policy "Allow delete leads" on public.leads for delete to anon using (true);
 
--- 3. OPTIONAL: a few sample leads so the dashboard is not empty when you test
+-- 
 insert into public.leads (name, email, phone, business_name, status) values
   ('Riya Sharma', 'riya@example.com', '9876543210', 'Sharma Crafts', 'New'),
   ('Arjun Mehta', 'arjun@example.com', '9123456780', 'Mehta Traders', 'Contacted'),
