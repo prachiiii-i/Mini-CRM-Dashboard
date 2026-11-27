@@ -1,8 +1,8 @@
 # Mini CRM Dashboard
 
 **SHL Tech Internship - Task 1**
-Built by: [Prachi Chaudhary]
-Live link: [https://github.com/prachiiii-i/Mini-CRM-Dashboard/edit/main/README.md]
+Built by: Prachi Chaudhary
+Live link: https://github.com/prachiiii-i/Mini-CRM-Dashboard/edit/main/README.md
 
 A simple website to keep track of business enquiries (called **leads**). You can add, edit, delete, search and filter leads, and see how many are new or converted into customers. Everything is saved in a database, so nothing disappears when the page is refreshed.
 
