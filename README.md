@@ -1,6 +1,6 @@
 # Mini CRM Dashboard
 
-SHL Tech Internship, Task 1
+SHL Tech Task
 Made by: Prachi Chaudhary
 Live link: https://prachiiii-i.github.io/Mini-CRM-Dashboard/
 
@@ -20,8 +20,7 @@ A small website to keep track of leads (people who enquire about a business). Yo
 5. Open `index.html` in a browser, or host it with GitHub Pages.
 
 ## How it works
-When the page opens, it asks Supabase for all the leads. When I add, edit, delete or change a status, the page sends that to Supabase and then loads the list again, so the screen always matches the database. Search and filter work on the list that is already loaded. The form checks the fields before saving, for example the email has to look like an email.
-I used Claude to guide me through this task and to help write the code. I did the setup and testing myself: creating the Supabase project and table, connecting the website, trying it out, uploading it to GitHub and turning on GitHub Pages.
+When the page opens, it asks Supabase for all the leads. When I add, edit, delete or change a status, the page sends that to Supabase and then loads the list again, so the screen always matches the database. Search and filter work on the list that is already loaded. The form checks the fields before saving, for example the email has to look like an email. I used Claude to guide me through this task and to help write the code. I did the setup and testing myself: creating the Supabase project and table, connecting the website, trying it out, uploading it to GitHub and turning on GitHub Pages.
 
 ## Challenges I faced
 - I was new to databases and APIs, so understanding how the page, the API and the database connect took time.
