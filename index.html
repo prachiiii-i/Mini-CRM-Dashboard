@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mini CRM Dashboard</title>
+  <style>
+    /* ---------- Basic look of the page ---------- */
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Arial, Helvetica, sans-serif; background: #f2f4f8; color: #1d2433; }
+    header { background: #12214a; color: #fff; padding: 20px 16px; text-align: center; }
+    header h1 { margin: 0 0 4px; font-size: 24px; }
+    header p { margin: 0; color: #f5c442; font-size: 14px; }
+    main { max-width: 1000px; margin: 0 auto; padding: 16px; }
+
+    /* ---------- Message banner (errors / success) ---------- */
+    .message { padding: 12px 14px; border-radius: 8px; margin-bottom: 14px; font-size: 14px; }
+    .message.error { background: #fde8e8; color: #9b1c1c; border: 1px solid #f5b5b5; }
+    .message.success { background: #e3f6e8; color: #1e6b34; border: 1px solid #a8dbb7; }
+    .hidden { display: none; }
+
+    /* ---------- Overview cards ---------- */
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .stat { background: #fff; border-radius: 10px; padding: 14px; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+    .stat .number { font-size: 30px; font-weight: bold; color: #12214a; }
+    .stat .label { font-size: 13px; color: #5b6479; }
+
+    .card { background: #fff; border-radius: 10px; padding: 16px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+    .card h2 { margin: 0 0 12px; font-size: 18px; }
+
+    /* ---------- Form ---------- */
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    label { display: block; font-size: 13px; margin-bottom: 4px; color: #3b4459; }
+    input, select { width: 100%; padding: 10px; border: 1px solid #c8cedb; border-radius: 6px; font-size: 14px; background: #fff; }
+    .field-error { color: #b42318; font-size: 12px; min-height: 16px; margin-top: 2px; }
+    .form-actions { margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; }
+    button { padding: 10px 16px; border: none; border-radius: 6px; font-size: 14px; cursor: pointer; }
+    button.primary { background: #12214a; color: #fff; }
+    button.secondary { background: #e4e8f0; color: #1d2433; }
+    button.danger { background: #fde8e8; color: #9b1c1c; }
+    button:disabled { opacity: .6; cursor: not-allowed; }
+
+    /* ---------- Search and filter row ---------- */
+    .toolbar { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; margin-bottom: 14px; }
+    @media (max-width: 560px) { .toolbar { grid-template-columns: 1fr; } }
+
+    /* ---------- Lead list (cards, so it works on phones too) ---------- */
+    .lead-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+    .lead { border: 1px solid #dde2ec; border-radius: 10px; padding: 14px; background: #fafbfd; }
+    .lead h3 { margin: 0 0 6px; font-size: 16px; }
+    .lead p { margin: 2px 0; font-size: 13px; color: #44506a; word-break: break-word; }
+    .lead .row-actions { display: flex; gap: 8px; margin-top: 10px; }
+    .lead select { margin-top: 8px; }
+
+    .state { text-align: center; padding: 24px 8px; color: #5b6479; font-size: 15px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Mini CRM Dashboard</h1>
+    <p>Keep track of your leads in one place</p>
+  </header>
+
+  <main>
+    <!-- Errors and success messages show up here -->
+    <div id="message" class="message hidden" role="alert"></div>
+
+    <!-- 1. Dashboard overview -->
+    <section class="stats" aria-label="Overview">
+      <div class="stat"><div class="number" id="statTotal">0</div><div class="label">Total leads</div></div>
+      <div class="stat"><div class="number" id="statNew">0</div><div class="label">New leads</div></div>
+      <div class="stat"><div class="number" id="statContacted">0</div><div class="label">Contacted</div></div>
+      <div class="stat"><div class="number" id="statConverted">0</div><div class="label">Converted to customers</div></div>
+    </section>
+
+    <!-- 2. Add / edit a lead -->
+    <section class="card">
+      <h2 id="formTitle">Add a new lead</h2>
+      <div class="form-grid">
+        <div>
+          <label for="name">Name</label>
+          <input id="name" type="text" placeholder="e.g. Riya Sharma">
+          <div class="field-error" id="nameError"></div>
+        </div>
+        <div>
+          <label for="email">Email</label>
+          <input id="email" type="text" placeholder="e.g. riya@example.com">
+          <div class="field-error" id="emailError"></div>
+        </div>
+        <div>
+          <label for="phone">Phone number</label>
+          <input id="phone" type="text" placeholder="e.g. 9876543210">
+          <div class="field-error" id="phoneError"></div>
+        </div>
+        <div>
+          <label for="business">Business name</label>
+          <input id="business" type="text" placeholder="e.g. Sharma Crafts">
+          <div class="field-error" id="businessError"></div>
+        </div>
+        <div>
+          <label for="status">Status</label>
+          <select id="status">
+            <option>New</option>
+            <option>Contacted</option>
+            <option>Converted</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="primary" id="saveBtn">Add lead</button>
+        <button class="secondary hidden" id="cancelBtn">Cancel editing</button>
+      </div>
+    </section>
+
+    <!-- 3. Search, filter and the list of leads -->
+    <section class="card">
+      <h2>All leads</h2>
+      <div class="toolbar">
+        <input id="search" type="text" placeholder="Search by name or email">
+        <select id="filter">
+          <option value="All">All statuses</option>
+          <option>New</option>
+          <option>Contacted</option>
+          <option>Converted</option>
+        </select>
+      </div>
+      <div id="loading" class="state hidden">Loading leads...</div>
+      <div id="empty" class="state hidden"></div>
+      <div id="leadList" class="lead-list"></div>
+    </section>
+  </main>
+
+  <!-- Supabase library: gives us the database + API connection -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script>
+    // =====================================================
+    // STEP 1: PASTE YOUR SUPABASE DETAILS HERE (see README)
+    // =====================================================
+    const SUPABASE_URL = "https://tmapifuknxqvtlsfvget.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_1schUotSdsQ69AhavWFu3w_TBbK6u56";
+
+    // ---------- Shortcuts and variables ----------
+    const $ = (id) => document.getElementById(id);
+    let db = null;          // the connection to the database
+    let leads = [];         // all leads we fetched
+    let editingId = null;   // id of the lead being edited (null = adding a new one)
+
+    // ---------- Small helper functions ----------
+    function showMessage(text, type) {
+      const box = $("message");
+      box.textContent = text;
+      box.className = "message " + type;
+      if (type === "success") setTimeout(() => box.classList.add("hidden"), 3000);
+    }
+    function clearMessage() { $("message").className = "message hidden"; }
+
+    // Create an element and put text inside safely (prevents unsafe HTML)
+    function makeEl(tag, text, className) {
+      const el = document.createElement(tag);
+      if (text !== undefined) el.textContent = text;
+      if (className) el.className = className;
+      return el;
+    }
+
+    // ---------- Validation (checking the form) ----------
+    function validateForm() {
+      let ok = true;
+      const name = $("name").value.trim();
+      const email = $("email").value.trim();
+      const phone = $("phone").value.trim();
+      const business = $("business").value.trim();
+      const digits = phone.replace(/\D/g, "");
+
+      $("nameError").textContent = name ? "" : "Please enter a name.";
+      $("businessError").textContent = business ? "" : "Please enter the business name.";
+      const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+      $("emailError").textContent = emailOk ? "" : "Please enter a valid email, like name@example.com.";
+      const phoneOk = /^[0-9+\-\s()]+$/.test(phone) && digits.length >= 7 && digits.length <= 15;
+      $("phoneError").textContent = phoneOk ? "" : "Please enter a valid phone number (7 to 15 digits).";
+
+      if (!name || !business || !emailOk || !phoneOk) ok = false;
+      return ok;
+    }
+
+    // ---------- Talking to the database ----------
+    async function loadLeads() {
+      $("loading").classList.remove("hidden");
+      $("empty").classList.add("hidden");
+      $("leadList").textContent = "";
+      const { data, error } = await db.from("leads").select("*").order("created_at", { ascending: false });
+      $("loading").classList.add("hidden");
+      if (error) {
+        showMessage("Could not load leads: " + error.message, "error");
+        leads = [];
+      } else {
+        clearMessage();
+        leads = data;
+      }
+      render();
+    }
+
+    async function saveLead() {
+      if (!validateForm()) return;
+      const lead = {
+        name: $("name").value.trim(),
+        email: $("email").value.trim(),
+        phone: $("phone").value.trim(),
+        business_name: $("business").value.trim(),
+        status: $("status").value
+      };
+      $("saveBtn").disabled = true;
+      let error;
+      if (editingId) {
+        ({ error } = await db.from("leads").update(lead).eq("id", editingId));
+      } else {
+        ({ error } = await db.from("leads").insert(lead));
+      }
+      $("saveBtn").disabled = false;
+      if (error) { showMessage("Could not save the lead: " + error.message, "error"); return; }
+      showMessage(editingId ? "Lead updated." : "Lead added.", "success");
+      resetForm();
+      loadLeads();
+    }
+
+    async function updateStatus(id, newStatus) {
+      const { error } = await db.from("leads").update({ status: newStatus }).eq("id", id);
+      if (error) { showMessage("Could not update status: " + error.message, "error"); }
+      else { showMessage("Status updated.", "success"); }
+      loadLeads();
+    }
+
+    async function deleteLead(id) {
+      if (!confirm("Delete this lead? This cannot be undone.")) return;
+      const { error } = await db.from("leads").delete().eq("id", id);
+      if (error) { showMessage("Could not delete the lead: " + error.message, "error"); return; }
+      showMessage("Lead deleted.", "success");
+      if (editingId === id) resetForm();
+      loadLeads();
+    }
+
+    // ---------- Form helpers ----------
+    function startEdit(lead) {
+      editingId = lead.id;
+      $("name").value = lead.name;
+      $("email").value = lead.email;
+      $("phone").value = lead.phone;
+      $("business").value = lead.business_name;
+      $("status").value = lead.status;
+      $("formTitle").textContent = "Edit lead";
+      $("saveBtn").textContent = "Save changes";
+      $("cancelBtn").classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function resetForm() {
+      editingId = null;
+      ["name", "email", "phone", "business"].forEach((id) => { $(id).value = ""; });
+      $("status").value = "New";
+      ["nameError", "emailError", "phoneError", "businessError"].forEach((id) => { $(id).textContent = ""; });
+      $("formTitle").textContent = "Add a new lead";
+      $("saveBtn").textContent = "Add lead";
+      $("cancelBtn").classList.add("hidden");
+    }
+
+    // ---------- Drawing everything on the screen ----------
+    function render() {
+      // Overview numbers
+      $("statTotal").textContent = leads.length;
+      $("statNew").textContent = leads.filter((l) => l.status === "New").length;
+      $("statContacted").textContent = leads.filter((l) => l.status === "Contacted").length;
+      $("statConverted").textContent = leads.filter((l) => l.status === "Converted").length;
+
+      // Apply search + filter
+      const term = $("search").value.trim().toLowerCase();
+      const statusFilter = $("filter").value;
+      const shown = leads.filter((l) => {
+        const matchesText = l.name.toLowerCase().includes(term) || l.email.toLowerCase().includes(term);
+        const matchesStatus = statusFilter === "All" || l.status === statusFilter;
+        return matchesText && matchesStatus;
+      });
+
+      const list = $("leadList");
+      list.textContent = "";
+
+      // Message when there is nothing to show
+      const empty = $("empty");
+      if (shown.length === 0) {
+        empty.textContent = leads.length === 0
+          ? "No leads yet. Add your first lead using the form above."
+          : "No leads match your search or filter.";
+        empty.classList.remove("hidden");
+        return;
+      }
+      empty.classList.add("hidden");
+
+      // One card per lead
+      shown.forEach((lead) => {
+        const card = makeEl("div", undefined, "lead");
+        card.appendChild(makeEl("h3", lead.name));
+        card.appendChild(makeEl("p", "Email: " + lead.email));
+        card.appendChild(makeEl("p", "Phone: " + lead.phone));
+        card.appendChild(makeEl("p", "Business: " + lead.business_name));
+
+        const select = document.createElement("select");
+        ["New", "Contacted", "Converted"].forEach((s) => {
+          const opt = makeEl("option", s);
+          if (s === lead.status) opt.selected = true;
+          select.appendChild(opt);
+        });
+        select.addEventListener("change", () => updateStatus(lead.id, select.value));
+        card.appendChild(select);
+
+        const actions = makeEl("div", undefined, "row-actions");
+        const editBtn = makeEl("button", "Edit", "secondary");
+        editBtn.addEventListener("click", () => startEdit(lead));
+        const delBtn = makeEl("button", "Delete", "danger");
+        delBtn.addEventListener("click", () => deleteLead(lead.id));
+        actions.appendChild(editBtn);
+        actions.appendChild(delBtn);
+        card.appendChild(actions);
+
+        list.appendChild(card);
+      });
+    }
+
+    // ---------- Start the app ----------
+    function init() {
+      $("saveBtn").addEventListener("click", saveLead);
+      $("cancelBtn").addEventListener("click", resetForm);
+      $("search").addEventListener("input", render);
+      $("filter").addEventListener("change", render);
+
+      if (SUPABASE_URL.startsWith("PASTE") || SUPABASE_ANON_KEY.startsWith("PASTE")) {
+        showMessage("Setup needed: open index.html and paste your Supabase URL and key at the top of the script (see README).", "error");
+        render();
+        return;
+      }
+      if (typeof supabase === "undefined") {
+        showMessage("Could not load the Supabase library. Please check your internet connection and refresh.", "error");
+        return;
+      }
+      db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      loadLeads();
+    }
+    init();
+  </script>
+</body>
+</html>
